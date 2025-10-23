@@ -1,0 +1,30 @@
+#!/bin/bash
+
+passw_file="/etc/passwd"
+cur_user="$USER"
+
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        -f)
+            passw_file="$2"
+            shift 2
+            ;;
+        *) 
+            cur_user="$1"
+            shift;;
+    esac
+done
+
+if [[ ! -f "$passw_file" ]]; then
+    echo "файл $passw_file не найден" >&2
+    exit 1
+fi 
+
+user_uid=$(grep "^${cur_user}:" "$passw_file" | cut -d: -f3)
+
+if [[ -z "$user_uid" ]]; then
+    echo "пользователь $cur_user не найден" >&2
+    exit 1
+fi 
+
+echo "$user_uid"
