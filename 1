@@ -1,6 +1,6 @@
 #!/bin/bash
 
-passw_file="/etc/passwd"
+passw_file="$HOME/passwd" 
 cur_user="$USER"
 
 while [[ $# -gt 0 ]]; do
@@ -14,6 +14,16 @@ while [[ $# -gt 0 ]]; do
             shift;;
     esac
 done
+
+if [[ ! -f "$passw_file" ]]; then
+    cat > "$passw_file" << EOF
+root:x:0:0:root:/root:/bin/bash
+$USER:x:$(id -u):$(id -g):$USER:/home/$USER:/bin/bash
+testuser:x:1001:1001:Test User:/home/testuser:/bin/bash
+user1:x:1002:1002:User One:/home/user1:/bin/bash
+user2:x:1003:1003:User Two:/home/user2:/bin/bash
+EOF
+fi
 
 if [[ ! -f "$passw_file" ]]; then
     echo "файл $passw_file не найден" >&2
